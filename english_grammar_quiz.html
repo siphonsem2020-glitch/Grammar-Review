@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>English Grammar Quiz – Present Simple, Present Continuous & Can/Can't</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  #app { background: #fff; border-radius: 16px; border: 0.5px solid #ddd; padding: 2rem; max-width: 680px; width: 100%; }
+  h1 { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .progress-bar { height: 6px; background: #e8e8e8; border-radius: 99px; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; border-radius: 99px; background: #1D9E75; transition: width 0.4s ease; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .q-counter { font-size: 13px; color: #888; }
+  .topic-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; letter-spacing: 0.02em; }
+  .badge-ps  { background: #E6F1FB; color: #0C447C; }
+  .badge-pc  { background: #EEEDFE; color: #3C3489; }
+  .badge-can { background: #EAF3DE; color: #27500A; }
+  .q-text { font-size: 17px; font-weight: 500; color: #1a1a1a; margin-bottom: 1.25rem; line-height: 1.55; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt-btn { background: #fff; border: 0.5px solid #ccc; border-radius: 10px; padding: 12px 16px; font-size: 15px; color: #1a1a1a; cursor: pointer; text-align: left; transition: background 0.15s, border-color 0.15s; font-family: inherit; }
+  .opt-btn:hover:not(:disabled) { background: #f5f4f0; border-color: #999; }
+  .opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #27500A; font-weight: 600; }
+  .opt-btn.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .opt-btn.reveal  { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .feedback { margin-top: 1rem; font-size: 14px; line-height: 1.65; padding: 12px 14px; border-radius: 10px; border: 0.5px solid; }
+  .feedback.correct { background: #EAF3DE; border-color: #9FE1CB; color: #085041; }
+  .feedback.wrong   { background: #FCEBEB; border-color: #F7C1C1; color: #4A1B0C; }
+  .next-btn { margin-top: 1.25rem; padding: 10px 24px; border-radius: 10px; border: 0.5px solid #ccc; background: #fff; color: #1a1a1a; font-size: 15px; cursor: pointer; display: none; font-family: inherit; }
+  .next-btn:hover { background: #f5f4f0; }
+  #result-screen { display: none; text-align: center; padding: 2rem 1rem; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; border: 4px solid #1D9E75; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-num   { font-size: 32px; font-weight: 600; color: #0F6E56; }
+  .score-label { font-size: 12px; color: #888; }
+  .result-msg  { font-size: 18px; font-weight: 600; margin-bottom: 0.5rem; color: #1a1a1a; }
+  .result-sub  { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .breakdown   { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .bd-item     { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bd-dot      { width: 10px; height: 10px; border-radius: 50%; }
+  .bd-val      { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+  .bd-lbl      { font-size: 11px; color: #888; }
+  .restart-btn { padding: 10px 28px; border-radius: 10px; border: 0.5px solid #ccc; background: #fff; font-size: 15px; cursor: pointer; color: #1a1a1a; font-family: inherit; }
+  .restart-btn:hover { background: #f5f4f0; }
+  @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>English Grammar Quiz</h1>
+  <p class="subtitle">Present Simple · Present Continuous · Can / Can't</p>
+
+  <div id="quiz-wrap">
+    <div class="header-row">
+      <span class="q-counter" id="q-counter">Question 1 of 20</span>
+      <span class="topic-badge badge-ps" id="topic-badge">Present Simple</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:5%"></div></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" style="display:none"></div>
+    <button class="next-btn" id="next-btn">Next question →</button>
+  </div>
+
+  <div id="result-screen">
+    <div class="score-circle">
+      <span class="score-num" id="final-score">0</span>
+      <span class="score-label">out of 20</span>
+    </div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <button class="restart-btn" onclick="restart()">Try again</button>
+  </div>
+</div>
+
+<script>
+const qs = [
+  { t:"Present Simple", badge:"badge-ps",
+    q:"She _____ coffee every morning.",
+    opts:["drink","drinks","is drinking","are drinking"], ans:1,
+    exp:"We use <b>Present Simple</b> for habits and routines. With <i>she/he/it</i>, add <b>-s</b> to the verb: <i>she drinks</i>." },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"Look! The children _____ in the garden right now.",
+    opts:["play","plays","are playing","is playing"], ans:2,
+    exp:"We use <b>Present Continuous</b> for actions happening at this moment. Use <i>are playing</i> for plural subjects." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"_____ I use your pen, please?",
+    opts:["Do","Does","Am","Can"], ans:3,
+    exp:"We use <b>Can</b> to ask for permission politely: <i>Can I use your pen?</i>" },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"The sun _____ in the east.",
+    opts:["rises","is rising","rise","rising"], ans:0,
+    exp:"We use <b>Present Simple</b> for facts and general truths: <i>The sun rises in the east</i>." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"My little sister _____ ride a bike yet. She is still learning.",
+    opts:["can","cans","can't","doesn't can"], ans:2,
+    exp:"We use <b>can't</b> to say someone is not able to do something: <i>She can't ride a bike yet</i>." },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"Please be quiet! The baby _____ now.",
+    opts:["sleeps","sleep","is sleeping","are sleeping"], ans:2,
+    exp:"The word <i>now</i> signals we need <b>Present Continuous</b>: <i>is sleeping</i> (she/he/it + is + verb-ing)." },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"They _____ French at school.",
+    opts:["studies","is studying","study","are studying"], ans:2,
+    exp:"<b>Present Simple</b> for regular activities. With <i>they</i>, use the base form: <i>study</i> (no -s)." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"Birds _____ fly, but fish _____.",
+    opts:["can / can't","can't / can","can / can","can't / can't"], ans:0,
+    exp:"<b>Can</b> = ability. Birds have the ability to fly; fish do not: <i>Birds can fly, but fish can't</i>." },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"I _____ a new book this week.",
+    opts:["read","reads","am reading","is reading"], ans:2,
+    exp:"For something happening around now (this week), use <b>Present Continuous</b>: <i>I am reading</i>." },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"_____ your brother like football?",
+    opts:["Is","Does","Do","Are"], ans:1,
+    exp:"Questions in <b>Present Simple</b> with <i>he/she/it</i> use <b>Does</b>: <i>Does your brother like…?</i>" },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"You _____ eat in the classroom. It is not allowed.",
+    opts:["can","can't","cans","are can"], ans:1,
+    exp:"<b>Can't</b> is used to say something is <b>not permitted</b>: <i>You can't eat in the classroom</i>." },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"What _____ you _____ at the moment?",
+    opts:["do / do","are / doing","is / do","do / doing"], ans:1,
+    exp:"<i>At the moment</i> → <b>Present Continuous</b>. Question form: <i>What are you doing?</i>" },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"Water _____ at 100°C.",
+    opts:["boil","is boiling","boils","are boiling"], ans:2,
+    exp:"Scientific facts use <b>Present Simple</b>: <i>Water boils at 100°C</i>." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"He _____ speak three languages — English, Spanish, and French!",
+    opts:["is","can't","cans","can"], ans:3,
+    exp:"<b>Can</b> expresses ability: <i>He can speak three languages</i>." },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"My parents _____ TV right now.",
+    opts:["watches","watch","are watching","is watching"], ans:2,
+    exp:"<i>My parents</i> is plural + <i>right now</i> → <b>are watching</b> (Present Continuous)." },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"She _____ work at 9 o'clock every day.",
+    opts:["start","starts","is starting","are starting"], ans:1,
+    exp:"Daily routines use <b>Present Simple</b>. For <i>she</i>, add <b>-s</b>: <i>starts</i>." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"_____ students bring mobile phones to class? Yes, but only for studying.",
+    opts:["Is","Does","Can","Are"], ans:2,
+    exp:"<b>Can</b> is used for asking about permission: <i>Can students bring mobile phones to class?</i>" },
+  { t:"Present Continuous", badge:"badge-pc",
+    q:"Listen! Someone _____ at the door.",
+    opts:["knock","knocks","is knocking","are knocking"], ans:2,
+    exp:"<i>Listen!</i> signals something is happening right now → <b>is knocking</b> (Present Continuous)." },
+  { t:"Present Simple", badge:"badge-ps",
+    q:"I _____ like broccoli. It's not my favourite food.",
+    opts:["don't","doesn't","am not","isn't"], ans:0,
+    exp:"Negative in <b>Present Simple</b> with <i>I/you/we/they</i>: use <b>don't</b> + base verb: <i>I don't like</i>." },
+  { t:"Can / Can't", badge:"badge-can",
+    q:"A cheetah _____ run very fast — up to 120 km/h!",
+    opts:["is","can't","can","does"], ans:2,
+    exp:"<b>Can</b> describes natural ability: <i>A cheetah can run very fast</i>." },
+];
+
+let cur=0, score=0, answered=false;
+const byTopic={};
+
+function badgeClass(t){
+  if(t.includes("Simple")) return "badge-ps";
+  if(t.includes("Continuous")) return "badge-pc";
+  return "badge-can";
+}
+
+function load(){
+  const q=qs[cur];
+  answered=false;
+  document.getElementById("q-counter").textContent=`Question ${cur+1} of 20`;
+  document.getElementById("topic-badge").textContent=q.t;
+  document.getElementById("topic-badge").className="topic-badge "+badgeClass(q.t);
+  document.getElementById("prog").style.width=((cur/20)*100+5)+"%";
+  document.getElementById("q-text").textContent=q.q;
+  document.getElementById("feedback").style.display="none";
+  document.getElementById("next-btn").style.display="none";
+  const op=document.getElementById("options");
+  op.innerHTML="";
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement("button");
+    b.className="opt-btn"; b.textContent=o;
+    b.onclick=()=>pick(i);
+    op.appendChild(b);
+  });
+}
+
+function pick(i){
+  if(answered) return;
+  answered=true;
+  const q=qs[cur];
+  const btns=document.querySelectorAll(".opt-btn");
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById("feedback");
+  fb.style.display="block";
+  if(!byTopic[q.t]) byTopic[q.t]={r:0,w:0};
+  if(i===q.ans){
+    btns[i].classList.add("correct");
+    score++;
+    fb.className="feedback correct";
+    fb.innerHTML="<b>Correct!</b> "+q.exp;
+    byTopic[q.t].r++;
+  } else {
+    btns[i].classList.add("wrong");
+    btns[q.ans].classList.add("reveal");
+    fb.className="feedback wrong";
+    fb.innerHTML="<b>Not quite.</b> "+q.exp;
+    byTopic[q.t].w++;
+  }
+  const nb=document.getElementById("next-btn");
+  nb.style.display="inline-block";
+  nb.textContent=cur<19?"Next question →":"See my results";
+}
+
+document.getElementById("next-btn").onclick=()=>{
+  cur++;
+  if(cur<20){ load(); } else { showResult(); }
+};
+
+function showResult(){
+  document.getElementById("quiz-wrap").style.display="none";
+  const rs=document.getElementById("result-screen");
+  rs.style.display="block";
+  document.getElementById("final-score").textContent=score;
+  const pct=score/20;
+  let msg,sub;
+  if(pct>=0.9){msg="Excellent work!";sub="You have a great command of these grammar topics.";}
+  else if(pct>=0.7){msg="Well done!";sub="You understand most of these structures. Keep practising!";}
+  else if(pct>=0.5){msg="Good effort!";sub="Review the topics you found tricky and try again.";}
+  else{msg="Keep practising!";sub="Read the explanations and give it another go — you'll improve!";}
+  document.getElementById("result-msg").textContent=msg;
+  document.getElementById("result-sub").textContent=sub;
+  const bd=document.getElementById("breakdown");
+  const colors={"Present Simple":"#185FA5","Present Continuous":"#534AB7","Can / Can't":"#0F6E56"};
+  bd.innerHTML="";
+  Object.entries(byTopic).forEach(([t,v])=>{
+    const total=v.r+v.w;
+    const div=document.createElement("div");
+    div.className="bd-item";
+    div.innerHTML=`<div class="bd-dot" style="background:${colors[t]}"></div><div class="bd-val">${v.r}/${total}</div><div class="bd-lbl">${t}</div>`;
+    bd.appendChild(div);
+  });
+}
+
+function restart(){
+  cur=0; score=0;
+  Object.keys(byTopic).forEach(k=>delete byTopic[k]);
+  document.getElementById("quiz-wrap").style.display="block";
+  document.getElementById("result-screen").style.display="none";
+  load();
+}
+
+load();
+</script>
+</body>
+</html>
